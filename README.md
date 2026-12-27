@@ -1,9 +1,11 @@
 # Audiophile e-commerce website
 
+![Audiophile e-commerce website](./au2.png)
+
 A WordPress storefront built for the [Frontend Mentor Audiophile e-commerce website challenge](https://www.frontendmentor.io/challenges/audiophile-ecommerce-website-C8cuSd_wx).
 I built the responsive layouts in Gutenberg without adding custom CSS or JavaScript.
 
-[View the store](https://wostore.pitron-halomot.org/) · [Yehuda Hason](https://github.com/yehudahason)
+[View the store](https://wostore.pitron-halomot.org/) ·
 
 ## Store features
 
@@ -28,8 +30,6 @@ restore the WordPress files and database from backup and update the site URLs fo
 - `docker-compose.yml` defines the three services and their persistent volumes.
 - `nginx.conf` routes WordPress requests to PHP-FPM and serves static assets.
 - `php-uploads.ini` configures PHP upload limits.
-- `starter-code/data.json` contains the original product catalog.
-- `starter-code/assets/` holds the product photography and category images.
 
 ## Editing the store
 
@@ -42,3 +42,5 @@ Manage prices, stock, and galleries under **Products** in WooCommerce.
 Use PayPal Sandbox for test payments. The demo charges $50 shipping per order
 and applies 20% VAT to the product subtotal. One $599 item should total $768.80.
 Increase the quantity to two and verify that the total is $1,487.60 with shipping charged once.
+
+Author- [Yehuda Hason](https://github.com/yehudahason)
