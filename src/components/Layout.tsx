@@ -22,30 +22,49 @@ function Logo({ onClick }: { onClick?: () => void }) {
 
 function Header() {
   const [overlay, setOverlay] = useState<'cart' | 'menu' | null>(null);
+  const desktopNavigation = useRef<HTMLDivElement>(null);
+  const focusDesktopOnClose = useRef(false);
   const { cart, count, clear } = useCart();
   const location = useLocation();
   const dismiss = () => setOverlay(null);
-  useEffect(() => { dismiss(); }, [location.pathname]);
+  useLayoutEffect(() => { dismiss(); }, [location.pathname]);
+
+  function openOverlay(trigger: HTMLButtonElement, kind: 'cart' | 'menu') {
+    // Some browsers do not focus buttons on pointer activation. Establish
+    // the opener before showModal() remembers the previously focused element.
+    trigger.focus({ preventScroll: true });
+    setOverlay(kind);
+  }
+
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 800px)');
     const reset = () => {
       if (desktop.matches && overlay === 'menu') {
+        focusDesktopOnClose.current = true;
         dismiss();
-        requestAnimationFrame(() => document.querySelector<HTMLAnchorElement>('.desktop-navigation a')?.focus());
       }
     };
     desktop.addEventListener('change', reset);
+    reset();
     return () => desktop.removeEventListener('change', reset);
+  }, [overlay]);
+  useLayoutEffect(() => {
+    if (overlay !== null || !focusDesktopOnClose.current) return;
+    focusDesktopOnClose.current = false;
+    const navigation = desktopNavigation.current;
+    // The original mobile opener is hidden at desktop widths.
+    (navigation?.querySelector<HTMLAnchorElement>('a[aria-current="page"]')
+      ?? navigation?.querySelector<HTMLAnchorElement>('a'))?.focus({ preventScroll: true });
   }, [overlay]);
 
   return <header className="site-header">
     <div className="container header-row">
-      <button className="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={overlay === 'menu'} onClick={() => setOverlay('menu')}>
+      <button className="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={overlay === 'menu'} onClick={event => openOverlay(event.currentTarget, 'menu')}>
         <img src={asset('assets/shared/tablet/icon-hamburger.svg')} alt="" />
       </button>
       <Logo />
-      <div className="desktop-navigation"><Navigation label="Primary" /></div>
-      <button className="icon-button cart-toggle" type="button" aria-label={`Open cart, ${count} ${count === 1 ? 'item' : 'items'}`} aria-haspopup="dialog" aria-expanded={overlay === 'cart'} onClick={() => setOverlay('cart')}>
+      <div className="desktop-navigation" ref={desktopNavigation}><Navigation label="Primary" /></div>
+      <button className="icon-button cart-toggle" type="button" aria-label={`Open cart, ${count} ${count === 1 ? 'item' : 'items'}`} aria-haspopup="dialog" aria-expanded={overlay === 'cart'} onClick={event => openOverlay(event.currentTarget, 'cart')}>
         <img src={asset('assets/shared/desktop/icon-cart.svg')} alt="" width="23" height="20" />
         {count > 0 && <span className="cart-badge" aria-hidden="true">{count}</span>}
       </button>

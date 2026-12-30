@@ -27,6 +27,29 @@ function open(route = '/') {
 }
 
 describe('Audiophile storefront', () => {
+  it.each([
+    ['Open navigation', 'Menu', 'Close navigation'],
+    ['Open cart, 0 items', 'Cart (0)', 'Close cart'],
+  ])('focuses the opener before showing %s, including pointer activation', (triggerName, dialogName, closeName) => {
+    let previouslyFocused: Element | null = null;
+    const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (this: HTMLDialogElement) {
+      previouslyFocused = document.activeElement;
+      this.open = true;
+    });
+    open();
+    const trigger = screen.getByRole('button', { name: triggerName });
+    // fireEvent.click does not perform a browser's default pointer focusing.
+    expect(document.activeElement).not.toBe(trigger);
+    fireEvent.click(trigger);
+    expect(showModal).toHaveBeenCalledTimes(1);
+    expect(previouslyFocused).toBe(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const dialog = screen.getByRole('dialog', { name: dialogName });
+    fireEvent.click(within(dialog).getByRole('button', { name: closeName }));
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(dialog.hasAttribute('open')).toBe(false);
+  });
+
   it('navigates from home to the featured product and adds the chosen quantity', () => {
     open();
     fireEvent.click(screen.getByRole('link', { name: 'See product: XX99 Mark II Headphones' }));

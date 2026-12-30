@@ -82,6 +82,80 @@ test('keyboard opens and closes cart, focus stays inside dialog and returns to t
   assert.equal(await trigger.evaluate(el => el === document.activeElement), true);
 });
 
+test('cart and mobile menu restore opener focus on every dismissal path', async t => {
+  const page = await open(t, '/', 375);
+  for (const [triggerName, dialogName, closeName] of [
+    ['Open navigation', 'Menu', 'Close navigation'],
+    ['Open cart, 0 items', 'Cart (0)', 'Close cart'],
+  ]) {
+    const trigger = page.getByRole('button', { name: triggerName });
+    const dialog = page.getByRole('dialog', { name: dialogName });
+    for (const method of ['button', 'Escape', 'backdrop']) {
+      // Dispatching click without pointer focus also exercises the case
+      // where a browser does not focus the clicked trigger automatically.
+      await page.getByRole('link', { name: 'Audiophile home' }).first().focus();
+      await trigger.dispatchEvent('click');
+      await dialog.waitFor();
+      if (method === 'button') await dialog.getByRole('button', { name: closeName }).click();
+      else if (method === 'Escape') await page.keyboard.press('Escape');
+      else await page.mouse.click(1, 1);
+      await dialog.waitFor({ state: 'hidden' });
+      await trigger.and(page.locator(':focus')).waitFor();
+      assert.equal(await trigger.getAttribute('aria-expanded'), 'false', `${dialogName}: ${method}`);
+    }
+  }
+});
+
+test('resizing an open mobile menu moves focus to the visible desktop navigation', async t => {
+  const page = await open(t, '/category/headphones', 375);
+  const menu = page.getByRole('button', { name: 'Open navigation' });
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Menu' });
+  await dialog.waitFor();
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await dialog.waitFor({ state: 'hidden' });
+  const activeLink = page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Headphones' });
+  await activeLink.and(page.locator(':focus')).waitFor();
+  assert.equal(await activeLink.getAttribute('aria-current'), 'page');
+});
+
+test('skip link and keyboard navigation move focus to main with a visible indicator', async t => {
+  const page = await open(t, '/product/yx1-earphones', 375);
+  const main = page.locator('main');
+  async function assertMainFocus() {
+    await page.locator('main:focus-visible').waitFor();
+    const style = await main.evaluate(el => {
+      const computed = getComputedStyle(el);
+      return { style: computed.outlineStyle, width: computed.outlineWidth, offset: computed.outlineOffset };
+    });
+    assert.deepEqual(style, { style: 'solid', width: '3px', offset: '-3px' });
+  }
+  await page.keyboard.press('Tab');
+  assert.equal(await page.getByRole('link', { name: 'Skip to main content' }).evaluate(el => el === document.activeElement), true);
+  await page.keyboard.press('Enter');
+  await assertMainFocus();
+
+  await addEarphones(page);
+  await page.getByRole('button', { name: 'Open navigation' }).focus();
+  await page.keyboard.press('Enter');
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  await menu.getByRole('link', { name: 'Headphones' }).focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { level: 1, name: /^headphones$/i }).waitFor();
+  await menu.waitFor({ state: 'hidden' });
+  await assertMainFocus();
+
+  await page.getByRole('button', { name: 'Open cart, 1 item' }).focus();
+  await page.keyboard.press('Enter');
+  const cart = page.getByRole('dialog', { name: 'Cart (1)' });
+  await cart.getByRole('link', { name: 'Checkout', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { level: 1, name: 'Checkout', exact: true }).waitFor();
+  await cart.waitFor({ state: 'hidden' });
+  await assertMainFocus();
+});
+
 test('cart persists, shipping and VAT match WordPress, dummy checkout validates without charging', async t => {
   const page = await open(t, '/product/yx1-earphones');
   await addEarphones(page);

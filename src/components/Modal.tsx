@@ -1,10 +1,12 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 export function Modal({ open, onDismiss, labelId, className, children }: {
   open: boolean; onDismiss: () => void; labelId: string; className?: string; children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // Synchronize the native dialog before paint, so route focus can move to
+  // the new page after the modal has stopped making the background inert.
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
