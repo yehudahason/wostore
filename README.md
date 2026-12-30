@@ -2,10 +2,58 @@
 
 ![Audiophile e-commerce website](./au2.png)
 
-A WordPress storefront built for the [Frontend Mentor Audiophile e-commerce website challenge](https://www.frontendmentor.io/challenges/audiophile-ecommerce-website-C8cuSd_wx).
-I built the responsive layouts in Gutenberg without adding custom CSS or JavaScript.
+Two implementations of the [Frontend Mentor Audiophile e-commerce website challenge](https://www.frontendmentor.io/challenges/audiophile-ecommerce-website-C8cuSd_wx): the original WordPress / Gutenberg storefront and a standalone React, Vite and TypeScript storefront that follows the same design and catalog.
 
-[View the store](https://wostore.pitron-halomot.org/)
+[View the original WordPress store](https://wostore.pitron-halomot.org/)
+
+## React storefront
+
+The React version runs independently of WordPress and MySQL. It preserves the dark header, Store navigation, featured products, category pages, six product detail pages, responsive imagery, original catalog prices, WooCommerce upsells, and footer credit.
+
+- React 19, Vite, TypeScript, React Router, and responsive CSS.
+- Local challenge images and Manrope font (no external asset requests).
+- Filterable, sortable Store page, product specifications, box contents, galleries, and related products.
+- Cart dialog, quantity controls, cart page, and cart persistence in local storage.
+- Accessible navigation, native dialogs, form labels, error feedback, keyboard focus management, and screen-reader announcements.
+- Checkout uses a **dummy PayPal button**: validation and an order confirmation are simulated locally. No payments are collected, no order is transmitted, no confirmation email is sent, and billing details are not persisted.
+- The original demo pricing rules are retained: $50 shipping per non-empty order, plus 20% VAT on the subtotal.
+
+### Run locally
+
+Use Node.js 24 (or a compatible current Node.js release).
+
+```bash
+npm ci
+npm run dev
+```
+
+Open the URL printed by Vite (usually http://localhost:5173). The React app uses hash routing and relative asset paths, so the production build can be served on a static host or under a subdirectory without configuring server-side routes.
+
+```bash
+npm run build     # TypeScript check and production build
+npm run preview   # Preview dist/
+npm test          # Vitest unit and DOM component tests
+npx playwright install chromium
+npm run test:browser  # Playwright flows and axe accessibility audits
+```
+
+### React project structure
+
+- `src/catalog.ts` and `src/products.json` — local product catalog and WooCommerce-style recommendations.
+- `src/cart.ts` and `src/CartProvider.tsx` — typed cart, storage, quantities, totals.
+- `src/components/` — reusable storefront, navigation, modal, and cart components.
+- `src/pages/` — home, store, categories, product details, cart, checkout, and not-found pages.
+- `src/styles.css` — responsive design with contrast-aware colors.
+- `public/assets/` — supplied challenge assets and locally hosted Manrope (OFL 1.1).
+- `src/*.test.*` and `tests/browser/` — unit, component, and browser tests.
+
+The original WordPress setup, theme, and backups remain separate and unchanged.
+
+---
+
+## Original WordPress implementation
+
+The original WordPress storefront uses Gutenberg layouts without additional custom CSS or JavaScript. Its live PayPal sandbox integration is independent of the React demo.
 
 ## Store features
 
@@ -13,7 +61,7 @@ I built the responsive layouts in Gutenberg without adding custom CSS or JavaScr
 - Product galleries, specifications, and box contents
 - WooCommerce cart and checkout with PayPal Payments
 
-## Local setup
+## WordPress local setup
 
 Docker Compose runs WordPress with PHP-FPM, MySQL, and Nginx.
 
@@ -56,7 +104,7 @@ The Single Product template uses a native Upsells product collection, showing up
 
 Keep the original orange (`#d87d4a`) for large decorative surfaces and use the darker orange (`#ad562d`) behind normal-sized white button text for contrast. The layout and typography remain managed as Gutenberg blocks.
 
-## Testing checkout
+## Testing WordPress checkout
 
 Use PayPal Sandbox for test payments. The demo charges $50 shipping per order
 and applies 20% VAT to the product subtotal. One $599 item should total $768.80.
